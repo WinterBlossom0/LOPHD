@@ -16,11 +16,13 @@ dist/
 /window*_rank32/source/
 /window*_rank32/gpu.csv
 /window*_rank32/timing.log
-/full_rank32/gpu.csv
-/full_rank32/timing.log
 
 /.data/
 
 /grpo_rank32/*/
 /grpo_rank32/gpu.csv
 /grpo_rank32/timing.log
+
+AGENTS.md
+.agents/
+.codex/

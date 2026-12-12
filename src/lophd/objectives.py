@@ -17,6 +17,12 @@ def hindsight(current, frozen, outcome=None, clip=0.005):
         return score if outcome is None else outcome + outcome.abs() * score
 
 
+def reverse_kl(current, frozen):
+    """Classic on-policy distillation: teacher minus student log-probability per token."""
+    with torch.no_grad():
+        return frozen - current
+
+
 def policy_loss(current, generated, advantage, mask):
     """Negative token-mean clipped surrogate, using the generating teacher."""
     ratio = (current - generated.detach()).exp()

@@ -3,14 +3,29 @@
 import torch
 from transformers import BatchEncoding
 
-from .objectives import hindsight, policy_loss
+from .objectives import hindsight, policy_loss, reverse_kl
 from .rollouts import log_probs
 
 
 def update(
-    model, optimizer, batch, response, generated, valid, outcome, teacher=None, microbatch_size=1
+    model,
+    optimizer,
+    batch,
+    response,
+    generated,
+    valid,
+    outcome,
+    teacher=None,
+    microbatch_size=1,
+    objective="D",
 ):
-    """Take one optimizer step. Each microbatch keeps all rollouts of its prompts."""
+    """Take one optimizer step. Each microbatch keeps all rollouts of its prompts.
+
+    With a teacher, objective "D" uses the clipped OPHD score and "KL" the unclipped
+    teacher minus student log-probability of classic on-policy distillation.
+    """
+    if objective not in ("D", "KL"):
+        raise ValueError(objective)
     prompts = len(batch.input_ids)
     if microbatch_size < 1:
         raise ValueError("microbatch_size must be positive")
@@ -39,7 +54,12 @@ def update(
             with torch.no_grad():
                 frozen = log_probs(teacher, chunk, response[rows])
         current = log_probs(model, chunk, response[rows])
-        advantage = outcome[rows] if teacher is None else hindsight(current, frozen)
+        if teacher is None:
+            advantage = outcome[rows]
+        elif objective == "D":
+            advantage = hindsight(current, frozen)
+        else:
+            advantage = reverse_kl(current, frozen)
         loss = policy_loss(current, generated[rows], advantage, valid[rows])
         # The full loss averages tokens, so longer responses contribute more.
         (loss * (count / total)).backward()

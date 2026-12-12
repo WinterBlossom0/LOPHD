@@ -30,8 +30,9 @@ def restore_level(path, pair, seed, arm, config):
     rows = [json.loads(line) for line in state["history"].splitlines()]
     level = state["level"]
     n = len(pair) // 2
-    if arm == "grpo":
-        limit, stride, phase, step = config["steps"], 1, "grpo", level
+    if arm in ("grpo", "opd", "opd-d"):
+        phase = "grpo" if arm == "grpo" else "student"
+        limit, stride, step = config["steps"], 1, level
     else:
         limit, stride, phase, step = (
             config["levels"],

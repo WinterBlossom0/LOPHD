@@ -1,8 +1,9 @@
-"""Paired distillation runs and a standalone GRPO reference."""
+"""Paired distillation runs, a standalone GRPO reference and on-policy distillation baselines."""
 
 import argparse
 import copy
 import gc
+import io
 import json
 import random
 import re
@@ -121,6 +122,65 @@ def grpo_step(policy, optimizer, tok, chunk, microbatch):
     return item, metrics
 
 
+OBJECTIVES = {"opd": "KL", "opd-d": "D"}
+
+
+def opd_step(student, optimizer, teacher, tok, chunk, microbatch, objective):
+    """The student answers, then the finished GRPO teacher scores every token."""
+    tic = time.monotonic()
+    batch, response, valid, generated, rewards, _ = sample(student, tok, chunk)
+    sampled = time.monotonic()
+    norm = update(
+        student,
+        optimizer,
+        batch,
+        response,
+        generated,
+        valid,
+        None,
+        teacher,
+        microbatch_size=microbatch,
+        objective=objective,
+    )
+    updated = time.monotonic()
+    metrics = dict(
+        generation_s=sampled - tic,
+        update_s=updated - sampled,
+        reward=rewards.mean().item(),
+        norm=norm,
+    )
+    return metrics
+
+
+@torch.no_grad()
+def load_teacher(folder, seed, teacher, probe, config):
+    """Load the finished standalone GRPO adapter for this seed and check it."""
+    rows = [json.loads(line) for line in (folder / f"{seed}-grpo.jsonl").read_text().splitlines()]
+    saved, final = rows[0]["config"], rows[-1]
+    for key in ("task", "lr", "layers", "rank", "steps", "train_ids"):
+        if saved[key] != config[key]:
+            raise ValueError(f"GRPO teacher differs in {key}")
+    blob = (folder / f"{seed}-grpo.pt").read_bytes()
+    digest = sha256(blob).hexdigest()
+    if (
+        final["phase"] != "final"
+        or not final["adapter_verified"]
+        or final["adapter_sha256"] != digest
+    ):
+        raise ValueError("GRPO teacher checkpoint does not match its log")
+    state = torch.load(io.BytesIO(blob), map_location="cpu", weights_only=True)
+    params = {k: p for k, p in teacher.named_parameters() if p.requires_grad}
+    if state.keys() != params.keys():
+        raise ValueError("GRPO teacher adapter mismatch")
+    for name, p in params.items():
+        p.copy_(state[name])
+    t_probe = probe_logits(teacher, probe)
+    last = [r for r in rows if r.get("phase") == "grpo"][-1]
+    if last["step"] != config["steps"] or abs(entropy(t_probe) - last["entropy"]) > 1e-4:
+        raise ValueError("GRPO teacher probe entropy does not match its log")
+    return t_probe, digest
+
+
 def entropy(logits):
     logp = logits.float().log_softmax(-1)
     return -(logp.exp() * logp).sum(-1).mean().item()
@@ -166,6 +226,7 @@ def run(args, tok, base, train, probe, test, seed, condition):
     path = args.output / f"{seed}-{condition}.jsonl"
     reference = None
     standalone = condition == "grpo"
+    distill = condition in OBJECTIVES
     if condition in ("keep", "copy"):
         baseline = args.output / f"{seed}-never.jsonl"
         with baseline.open() as f:
@@ -184,20 +245,27 @@ def run(args, tok, base, train, probe, test, seed, condition):
         teacher = make_policy(args, base)
         opt_t = make_optimizer(args, teacher)
         pair = (teacher, opt_t)
+    elif distill:
+        # Same student initialization as the paired runs; the teacher optimizer is unused.
+        teacher, student, _, opt_s = make_pair(args, base)
+        pair = (student, opt_s)
     else:
         teacher, student, opt_t, opt_s = make_pair(args, base)
         pair = teacher, student, opt_t, opt_s
     config = vars(args) | {
         "output": str(args.output),
         "model": str(args.model),
+        "opd": str(args.opd) if getattr(args, "opd", None) else None,
         "microbatch_prompts": args.microbatch,
         "deterministic": torch.are_deterministic_algorithms_enabled(),
         "rank": RANK,
         "alpha": 2 * RANK,
         "targets": ["q_proj", "v_proj"],
-        "objective": "GRPO" if standalone else "D",
+        "objective": "GRPO" if standalone else OBJECTIVES.get(condition, "D"),
         "train_ids": [r["ID"] for r in order[: args.steps * 8]],
     }
+    if distill:
+        t_probe, config["teacher_sha256"] = load_teacher(args.opd, seed, teacher, probe, config)
     recovery = args.output / f"{seed}-{condition}.resume"
     completed, history = 0, ""
     if args.recover and path.exists():
@@ -247,9 +315,29 @@ def run(args, tok, base, train, probe, test, seed, condition):
             f.flush()
         else:
             log(config=config)
-            initial = dict(entropy=entropy(s_probe)) if standalone else compare(s_probe, s_probe)
+            if standalone:
+                initial = dict(entropy=entropy(s_probe))
+            else:
+                initial = compare(t_probe if distill else s_probe, s_probe)
             log(step=0, phase="initial", **initial)
-        if standalone:
+        if distill:
+            for step in range(completed + 1, args.steps + 1):
+                metrics = opd_step(
+                    student,
+                    opt_s,
+                    teacher,
+                    tok,
+                    order[(step - 1) * 8 : step * 8],
+                    args.microbatch,
+                    OBJECTIVES[condition],
+                )
+                s_probe = probe_logits(student, probe)
+                log(step=step, phase="student", **metrics, **compare(t_probe, s_probe))
+                if step % 8 == 0 or step == args.steps:
+                    if args.recover:
+                        save_level(recovery, pair, step, partial)
+                    print(path, step, round(time.monotonic() - start, 1), "s", memory(), flush=True)
+        elif standalone:
             for step in range(completed + 1, args.steps + 1):
                 _, metrics = grpo_step(
                     teacher, opt_t, tok, order[(step - 1) * 8 : step * 8], args.microbatch
@@ -331,6 +419,11 @@ def main(argv=None):
     parser.add_argument(
         "--grpo", action="store_true", help="Run only 80 reward-based policy updates"
     )
+    parser.add_argument(
+        "--opd",
+        type=Path,
+        help="Folder of finished GRPO teachers; run classic and OPHD-score on-policy distillation",
+    )
     parser.add_argument("--window", type=int, choices=(8, 16, 40))
     parser.add_argument("--levels", type=int, choices=range(2, 13))
     parser.add_argument("--layers", type=int, default=4, choices=range(1, 29))
@@ -345,9 +438,11 @@ def main(argv=None):
     parser.add_argument("--microbatch", type=int, choices=(1, 2, 4, 8), default=1)
     args = parser.parse_args(argv)
     require_worker()
-    if args.grpo:
+    if args.grpo and args.opd:
+        parser.error("Choose either --grpo or --opd")
+    if args.grpo or args.opd:
         if args.window is not None or args.levels is not None:
-            parser.error("Standalone GRPO has no replay schedule")
+            parser.error("Standalone GRPO and on-policy distillation have no replay schedule")
         args.steps = 80
     else:
         args.window = args.window or 8
@@ -424,7 +519,13 @@ def main(argv=None):
             )
         (args.output / "base.tmp").replace(args.output / "base.json")
     for seed in args.seeds:
-        for condition in ("grpo",) if args.grpo else ("never", "keep", "copy"):
+        if args.grpo:
+            conditions = ("grpo",)
+        elif args.opd:
+            conditions = tuple(OBJECTIVES)
+        else:
+            conditions = ("never", "keep", "copy")
+        for condition in conditions:
             run(args, tok, base, train, probe, test, seed, condition)
             gc.collect()
             print("RELEASED", torch.cuda.memory_allocated(), flush=True)

@@ -1,0 +1,22 @@
+name: Results or method question
+description: Question, critique or failed reproduction of a result.
+labels: [research]
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: Which result or claim?
+      description: Quote the README line, or name the file and row.
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Your question or concern
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Numbers, logs or references that support it.

@@ -19,6 +19,19 @@ if [ "${LOPHD_GRPO:-0}" = 1 ]; then
   progress=grpo
   expected=5
 fi
+# On-policy distillation from the finished GRPO teachers shipped in the bundle.
+if [ "${LOPHD_OPD:-0}" = 1 ]; then
+  schedule=()
+  progress=opd
+  expected=10
+fi
+seeds=(1 2 3 4 5)
+pilot=()
+if [ "${LOPHD_PILOT:-0}" = 1 ]; then
+  seeds=(1)
+  pilot=(--pilot)
+  expected=$((expected / 5))
+fi
 if [ "${LOPHD_SPOT:-0}" = 1 ]; then
   mkdir -p "$out/$progress-progress"
   if [ -n "${LOPHD_RESTORE:-}" ]; then
@@ -56,7 +69,9 @@ if [ "${LOPHD_FULL:-0}" = 1 ]; then
   tasks=(arc gsm8k)
   if [ "${LOPHD_SVAMP:-0}" = 1 ]; then tasks+=(svamp); fi
   for task in "${tasks[@]}"; do
-    python -u -m lophd.train "results/$task" --model "$model" --task "$task" "${schedule[@]}" --seeds 1 2 3 4 5 --microbatch 2 "${extra[@]}" | tee -a results/timing.log
+    plan=("${schedule[@]}")
+    if [ "${LOPHD_OPD:-0}" = 1 ]; then plan=(--opd "$PWD/teachers/$task"); fi
+    python -u -m lophd.train "results/$task" --model "$model" --task "$task" "${plan[@]}" --seeds "${seeds[@]}" --microbatch 2 "${pilot[@]}" "${extra[@]}" | tee -a results/timing.log
     test "$(find "results/$task" -name '*.jsonl' | wc -l)" -eq "$expected"
     # Preserve finished datasets if spot capacity is reclaimed mid-job.
     if [ "${LOPHD_SPOT:-0}" = 1 ]; then

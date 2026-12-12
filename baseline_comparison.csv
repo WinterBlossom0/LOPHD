@@ -1,0 +1,10 @@
+task,method,accuracy_pct,vs_OPHD_window,OPHD_minus_method_pp,paired_sd_pp,OPHD_wins,ties,method_wins
+ARC-Challenge,GRPO only,62.08333,8,-0.73333,0.19896,0,0,5
+ARC-Challenge,GRPO only,62.08333,16,-0.48333,0.64925,1,1,3
+ARC-Challenge,GRPO only,62.08333,40,-0.71667,0.60266,0,0,5
+GSM8K,GRPO only,10.73333,8,-0.16667,0.50346,1,0,4
+GSM8K,GRPO only,10.73333,16,-0.18333,0.34055,1,1,3
+GSM8K,GRPO only,10.73333,40,-0.16667,0.44488,2,0,3
+SVAMP,GRPO only,44.15,8,-0.18333,0.53164,2,0,3
+SVAMP,GRPO only,44.15,16,-0.3,0.51572,1,0,4
+SVAMP,GRPO only,44.15,40,-0.35,0.28504,0,0,5
