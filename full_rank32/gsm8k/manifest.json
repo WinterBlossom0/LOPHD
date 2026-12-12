@@ -1,0 +1,40 @@
+{
+  "dependencies": {
+    "peft": "0.20.0",
+    "pyarrow": "25.0.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.14.1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "probe_ids": [
+    "train-5810",
+    "train-2774",
+    "train-6170",
+    "train-7432",
+    "train-3835",
+    "train-921",
+    "train-1480",
+    "train-589",
+    "train-7044",
+    "train-5346",
+    "train-6361",
+    "train-3730",
+    "train-4992",
+    "train-3172",
+    "train-5004",
+    "train-5891"
+  ],
+  "source_sha256": {
+    "__init__.py": "207673a284e90072d230ed341ad396784d577a7027c15d8e6b454816f720993a",
+    "objectives.py": "614ad3e09ca22a9029283636e8b27efe358f0c3b2ae8a97e05c74e6b4d5cd4da",
+    "paired.py": "9bfb26538ddc3406095b6227b7db3f60a1157a4c9001727e7f762fc74ac2dc97",
+    "rollouts.py": "7e0662b11d2f508041fe00afa2a255df52aaa8ec2f14d3a138c8bd35f02a2adc",
+    "runtime.py": "9d7250e9df8f8b1ba933ed433ea29a5b53af600b63a9880185e4fd595f2c7bc1",
+    "summarize.py": "8eee6f05234fbcdc4f5596059cf34205b7a30f2fbd12e109df11f170761a4f18",
+    "tasks.py": "dcdb9fac6ecac896bdd332efd72bc3261be73b8d68f57bc24a31ca0e6b77c175",
+    "train.py": "ca48bb20004deb60bd8708b6775872213ba3b1d55f2aff778100739bedac4d86",
+    "updates.py": "c513bdc039c5314f8d5b972ff888263bede90cb2248c05751c5b4ea5e9d80224"
+  },
+  "test_sha256": "2ba5105f3a1e02a530b0be47601748c14b152a5ce22f7af2162a8778e9287fcb",
+  "train_sha256": "225a595f7c5c5c6643a565d9c13a54b39f87fdc04ae6163491fbf49b66d8c90c"
+}

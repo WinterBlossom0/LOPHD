@@ -1,0 +1,28 @@
+task,window,method,accuracy_pct,delta_vs_OPHD_pp,paired_sd_pp,wins,ties,losses,teacher_entropy_before_final_sync,student_entropy,kl_before_final_sync,environment
+ARC-Challenge,8,OPHD,61.35,0.0,0.0,,,,0.17797,0.21507,0.01045,Lightning
+ARC-Challenge,8,LOPHD · teacher memory,60.68333,-0.66667,1.43008,1,0,4,0.19937,0.20441,0.00202,Lightning
+ARC-Challenge,8,LOPHD · student memory,61.55,0.2,1.49606,2,0,3,0.21715,0.21678,0.00105,Lightning
+ARC-Challenge,16,OPHD,61.6,0.0,0.0,,,,0.17797,0.20084,0.00878,Lightning
+ARC-Challenge,16,LOPHD · teacher memory,61.43333,-0.16667,1.26106,1,0,4,0.21055,0.22753,0.00368,Lightning
+ARC-Challenge,16,LOPHD · student memory,62.35,0.75,1.84372,3,0,2,0.21869,0.22008,0.00115,Lightning
+ARC-Challenge,40,OPHD,61.36667,0.0,0.0,,,,0.17797,0.1945,0.00899,Lightning
+ARC-Challenge,40,LOPHD · teacher memory,61.21667,-0.15,0.95996,3,0,2,0.19021,0.20231,0.00549,Lightning
+ARC-Challenge,40,LOPHD · student memory,61.88333,0.51667,1.44746,3,0,2,0.17537,0.17774,0.00097,Lightning
+GSM8K,8,OPHD,10.56667,0.0,0.0,,,,0.48585,0.48756,0.01357,Lightning
+GSM8K,8,LOPHD · teacher memory,10.35,-0.21667,1.07303,2,1,2,0.37674,0.36489,0.00823,Lightning
+GSM8K,8,LOPHD · student memory,5.4,-5.16667,0.79931,0,0,5,1.24361,1.24301,5e-05,Lightning
+GSM8K,16,OPHD,10.55,0.0,0.0,,,,0.48585,0.48178,0.01528,Lightning
+GSM8K,16,LOPHD · teacher memory,10.53333,-0.01667,0.37454,3,0,2,0.47002,0.44822,0.01002,Lightning
+GSM8K,16,LOPHD · student memory,5.48333,-5.06667,0.73928,0,0,5,1.20603,1.20957,7e-05,Lightning
+GSM8K,40,OPHD,10.56667,0.0,0.0,,,,0.48585,0.49595,0.00779,Lightning
+GSM8K,40,LOPHD · teacher memory,10.28333,-0.28333,0.46622,2,0,3,0.48613,0.48793,0.00571,Lightning
+GSM8K,40,LOPHD · student memory,9.21667,-1.35,0.97075,0,0,5,0.74241,0.73399,0.00153,Lightning
+SVAMP,8,OPHD,43.96667,0.0,0.0,,,,0.14189,0.15016,0.00736,local
+SVAMP,8,LOPHD · teacher memory,44.13333,0.16667,0.45644,3,0,2,0.17301,0.17593,0.00315,local
+SVAMP,8,LOPHD · student memory,42.65,-1.31667,0.97965,0,0,5,0.39102,0.37838,0.00142,local
+SVAMP,16,OPHD,43.85,0.0,0.0,,,,0.17331,0.18891,0.02171,Lightning
+SVAMP,16,LOPHD · teacher memory,43.93333,0.08333,0.97717,2,0,3,0.18291,0.1881,0.00701,Lightning
+SVAMP,16,LOPHD · student memory,40.08333,-3.76667,1.73145,0,0,5,0.5765,0.56603,0.00092,Lightning
+SVAMP,40,OPHD,43.8,0.0,0.0,,,,0.17331,0.17535,0.00896,Lightning
+SVAMP,40,LOPHD · teacher memory,44.06667,0.26667,0.56948,4,0,1,0.16267,0.16335,0.00661,Lightning
+SVAMP,40,LOPHD · student memory,44.16667,0.36667,0.62528,3,0,2,0.17322,0.17826,0.00335,Lightning

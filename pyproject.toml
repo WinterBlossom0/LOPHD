@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lophd"
+version = "0.1.0"
+description = "Paired experiments on teacher synchronization in off-policy hindsight distillation"
+requires-python = ">=3.11"
+dependencies = [
+  "huggingface-hub>=1.27,<2",
+  "matplotlib==3.11.1",
+  "numpy==2.4.6",
+  "peft==0.20.0",
+  "pyarrow==25.0.0",
+  "torch==2.13.0",
+  "transformers==5.14.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "ruff==0.16.2"]
+
+[project.scripts]
+lophd-train = "lophd.train:main"
+lophd-analyze = "lophd.summarize:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = ["integration: requires cached benchmark data"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]

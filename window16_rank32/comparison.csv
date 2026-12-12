@@ -1,0 +1,10 @@
+task,condition,seeds,mean_accuracy_pct,sd_accuracy_pp,mean_difference_vs_OPHD_pp,sd_difference_pp,wins,ties,losses
+SVAMP,OPHD,5,43.85,0.6729,0.0,0.0,,,
+SVAMP,LOPHD · teacher memory,5,43.9333,0.5786,0.0833,0.9772,2,0,3
+SVAMP,LOPHD · student memory,5,40.0833,1.493,-3.7667,1.7314,0,0,5
+ARC-Challenge,OPHD,5,61.6,1.3195,0.0,0.0,,,
+ARC-Challenge,LOPHD · teacher memory,5,61.4333,0.199,-0.1667,1.2611,1,0,4
+ARC-Challenge,LOPHD · student memory,5,62.35,0.6599,0.75,1.8437,3,0,2
+GSM8K,OPHD,5,10.55,0.5157,0.0,0.0,,,
+GSM8K,LOPHD · teacher memory,5,10.5333,0.5547,-0.0167,0.3745,3,0,2
+GSM8K,LOPHD · student memory,5,5.4833,0.2528,-5.0667,0.7393,0,0,5
