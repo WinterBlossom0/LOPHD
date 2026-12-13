@@ -10,7 +10,7 @@ uv run python scripts/compare_windows.py .
 uv run --extra dev pytest -q -m "not integration"
 ```
 
-The script checks that runs are paired, then rewrites `window_comparison.csv` and the data embedded in `docs/index.html`. Open `docs/index.html?poster` in a browser for the one-image layout.
+The script checks that runs are paired, then rewrites `window_comparison.csv`, `baseline_comparison.csv` and the data embedded in `docs/index.html`. Open `docs/index.html?poster` in a browser for the one-image layout.
 
 ## Data and integration tests
 
@@ -25,7 +25,7 @@ uv run python scripts/bundle.py --svamp --output /tmp/lophd.tgz
 
 ## Training on Lightning GPU jobs
 
-Training runs only on Lightning GPU jobs.
+Training runs as Lightning GPU jobs. The one exception is SVAMP at window 8, which ran on a different machine (see below).
 
 1. Stage the source and the public dataset bundle on the worker.
 2. From the unpacked bundle, set `LOPHD_BUNDLE` to the archive’s absolute path and `LOPHD_SHA256` to its SHA-256 digest.

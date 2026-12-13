@@ -98,10 +98,11 @@ def test_opd_resume(tmp_path, monkeypatch, condition, objective):
     monkeypatch.setattr(train, "synchronize", lambda *_: pytest.fail("synchronized"))
     monkeypatch.setattr(train, "grpo_step", lambda *_: pytest.fail("trained the teacher"))
     monkeypatch.setattr(train, "verify_adapter", lambda *_: None)
-    loads = []
+    loads, teachers = [], []
 
     def fake_teacher(folder, seed, teacher, probe, config):
         loads.append((folder, seed, len(config["train_ids"])))
+        teachers.append(teacher)
         return torch.ones(2, 2), "teacher-digest"
 
     monkeypatch.setattr(train, "load_teacher", fake_teacher)
@@ -109,6 +110,7 @@ def test_opd_resume(tmp_path, monkeypatch, condition, objective):
 
     def simulate(student, opt, teacher, tok, chunk, size, kind):
         assert len(chunk) == 8 and size == 2 and kind == objective and opt is None
+        assert teacher is teachers[-1] and student is not teacher
         calls.append([r["ID"] for r in chunk])
         if len(calls) == 11:
             raise InterruptedError
@@ -127,35 +129,44 @@ def test_opd_resume(tmp_path, monkeypatch, condition, objective):
             .read_text()
             .splitlines()[: 2 + level]
         )
+        # The real restore_level rejects a checkpoint whose saved config differs.
+        if json.loads(history.splitlines()[0])["config"] != config:
+            raise ValueError("Checkpoint does not match the requested run")
         return level, history, 0.0
 
     monkeypatch.setattr(train, "restore_level", restore)
     inputs = (args, None, None, [dict(ID=i) for i in range(640)], None, None, 1, condition)
     with pytest.raises(InterruptedError):
         train.run(*inputs)
-    train.run(*inputs)
+    # A spot restart unpacks the same teachers into a new temporary folder.
+    moved = copy.copy(args)
+    moved.opd = tmp_path / "restart" / "teachers"
+    train.run(moved, *inputs[1:])
     assert calls[8:11] == calls[11:14]
-    assert loads == [(args.opd, 1, 640)] * 2
+    assert loads == [(args.opd, 1, 640), (moved.opd, 1, 640)]
+    # The finished run is recognised and skipped after yet another restart.
+    train.run(*inputs)
+    assert len(calls) == 83
     rows = [
         json.loads(line) for line in (tmp_path / f"1-{condition}.jsonl").read_text().splitlines()
     ]
     assert rows[0]["config"]["objective"] == objective
     assert rows[0]["config"]["teacher_sha256"] == "teacher-digest"
-    assert rows[0]["config"]["opd"] == str(args.opd)
+    assert rows[0]["config"]["opd"] == "teachers"
     assert rows[0]["config"]["train_ids"] == sum(calls[:8] + calls[11:], [])
     assert [(r["phase"], r["step"]) for r in rows[2:-1]] == [("student", i) for i in range(1, 81)]
     assert {"teacher_entropy", "student_entropy", "kl_teacher_student"} <= rows[5].keys()
     assert rows[-1]["phase"] == "final" and len(calls) == 83
 
 
-def write_teacher(folder, seed, model, config, entropy=0.5, tamper=False):
+def write_teacher(folder, seed, model, config, entropy=0.5, tamper=False, condition="grpo"):
     folder.mkdir(exist_ok=True)
     state = {k: v.detach().clone() for k, v in model.named_parameters()}
     path = folder / f"{seed}-grpo.pt"
     torch.save(state, path)
     digest = sha256(path.read_bytes()).hexdigest()
     rows = [
-        dict(config=config),
+        dict(condition=condition, config=config | dict(objective="GRPO")),
         dict(step=0, phase="initial", entropy=1.0),
         dict(step=80, phase="grpo", entropy=entropy),
         dict(phase="final", adapter_verified=True, adapter_sha256="0" * 64 if tamper else digest),
@@ -183,6 +194,9 @@ def test_load_teacher_checks(tmp_path, monkeypatch):
     write_teacher(folder, 3, source, config, entropy=0.7)
     with pytest.raises(ValueError, match="entropy"):
         train.load_teacher(folder, 3, torch.nn.Linear(2, 2), None, config)
+    write_teacher(folder, 4, source, config, condition="opd")
+    with pytest.raises(ValueError, match="standalone GRPO"):
+        train.load_teacher(folder, 4, torch.nn.Linear(2, 2), None, config)
     shuffled = config | dict(train_ids=list(reversed(range(640))))
     with pytest.raises(ValueError, match="train_ids"):
         train.load_teacher(folder, 1, torch.nn.Linear(2, 2), None, shuffled)

@@ -199,20 +199,21 @@ body.poster .print{display:block;transform-origin:top left}
 <header class="wrap">
 <nav><span class="name">LOPHD</span><div class="links"><a href="#results">Results</a><a href="#baselines">Baselines</a><a href="#entropy">Entropy</a><a href="#method">Method</a><a href="https://github.com/WinterBlossom0/LOPHD">Code</a><button id="print">Open poster</button></div></nav>
 <h1>What if the teacher starts each level from the student?</h1>
-<p class="lede">In <a href="https://arxiv.org/abs/2612.08251">OPHD</a>, a teacher learns ahead with GRPO and a student learns from the teacher’s answers. The two never sync. <b>LOPHD resets the teacher to the student’s weights after every level.</b> We tested whether that helps, whether the teacher should keep its own optimizer memory or take the student’s, and how both compare with OPD: training a GRPO teacher fully, then distilling it into the student.</p>
+<p class="lede">In <a href="https://arxiv.org/abs/2612.08251">OPHD</a>, a teacher learns ahead with GRPO and a student learns from the teacher’s answers. The two never sync. <b>LOPHD resets the teacher to the student’s weights after every level.</b> We tested whether that helps, whether the teacher should keep its own optimizer memory or take the student’s, and how both compare with plain GRPO, which the paper says OPHD replaces, and with OPD: training a GRPO teacher fully, then distilling it into the student.</p>
 <figure class="stage" id="diagram">
 <div class="stage-top"><div class="phase" id="phase" aria-live="off"></div>
 <div class="controls"><div class="seg" id="snapmode" role="group" aria-label="Method shown in the animation"><button data-mode="lophd" aria-pressed="true">LOPHD: reset</button><button data-mode="ophd" aria-pressed="false">OPHD: no reset</button><button data-mode="opd" aria-pressed="false">OPD: teacher first</button></div><button class="ghost" id="pause">Pause</button></div></div>
-<svg id="snap" role="img" aria-label="Animation, not measured data. In each level the teacher learns ahead with GRPO, then the student replays the teacher's answers. With LOPHD the teacher then snaps back to the student's weights. With OPHD the teacher never resets and the gap keeps growing. With OPD the teacher trains all the way first, then the student learns from the frozen teacher."></svg>
+<svg id="snap" role="img" aria-label="Animation, not measured data. In each level the teacher learns ahead with GRPO, then the student replays the teacher's answers. With LOPHD the teacher then snaps back to the student's weights. With OPHD the teacher never resets, so teacher and student can drift apart. With OPD the teacher trains all the way first, then the student learns from the frozen teacher."></svg>
 </figure>
 </header>
 
 <main class="wrap">
 <section id="findings"><div class="head"><h2>What happened</h2>
 <div class="facts">
-<p><strong>OPHD and OPD scored within 0.7 points of each other.</strong><span>On GSM8K and SVAMP the gap was within noise. On ARC, OPHD was 0.4 to 0.6 points lower. OPHD training took 9–15% less time.</span></p>
+<p><strong>Plain GRPO did as well as OPHD.</strong><span>It scored at or above OPHD in every dataset and window, and trained in about half the time.</span></p>
+<p><strong>OPHD and OPD scored within 0.7 points of each other.</strong><span>The only gap beyond noise was ARC at window 40, where OPD was 0.6 points higher. OPHD training took 8–15% less time than OPD.</span></p>
 <p><strong>Taking the student’s optimizer memory hurt.</strong><span>GSM8K accuracy fell 1.4 to 5.2 points at every window. SVAMP fell 1.3 and 3.8 points at windows 8 and 16. Every seed was lower.</span></p>
-<p><strong>Keeping the teacher’s own optimizer memory changed nothing we could detect.</strong><span>Its scores match OPHD on all three datasets.</span></p>
+<p><strong>Keeping the teacher’s own optimizer memory could not be told apart from OPHD.</strong><span>Every difference was within noise on all three datasets.</span></p>
 <p><strong>On ARC-Challenge, the reset showed no difference either way.</strong><span>With five seeds, we can only detect changes of about 2.5 points or more there.</span></p>
 </div></div></section>
 
@@ -225,9 +226,9 @@ body.poster .print{display:block;transform-origin:top left}
 </section>
 
 <section id="baselines"><div class="head"><h2>OPHD against the paper’s baselines</h2>
-<p>OPHD is meant to replace OPD: train a GRPO teacher fully, then let the student write its own answers while the frozen teacher scores every token. The paper reports higher accuracy for OPHD than for both on long reasoning. In our short-answer setup, all of them land within about one point.</p></div>
+<p>The paper presents OPHD as a drop-in replacement for GRPO. It also compares with OPD: train a GRPO teacher fully, then let the student write its own answers while the frozen teacher scores every token. The paper’s best results come from OPHD (V+D), which adds GRPO’s reward; we tested only OPHD (D). In our short-answer setup, all of them land within about one point.</p></div>
 <table class="base-table" id="basetable"></table>
-<p class="note">Mean of five seeds, same 300 test questions. OPD with OPHD score uses OPHD’s clipped token score instead of the raw log-probability gap, as in the paper’s own ablation. Training time adds the GRPO teacher to OPD, measured on the same GPU type.</p>
+<p class="note">Mean of five seeds, same 300 test questions. OPD with OPHD score uses OPHD’s clipped token score instead of the raw log-probability gap, as in the paper’s own ablation. Training time adds the GRPO teacher to OPD, measured on the same GPU type. The OPHD time leaves out SVAMP at window 8, which ran on a different machine.</p>
 </section>
 
 <section id="entropy"><div class="head"><h2>How sure was each model?</h2>
@@ -250,7 +251,7 @@ body.poster .print{display:block;transform-origin:top left}
 <tbody><tr><td>OPHD baseline</td><td>Its own</td><td>Its own</td></tr><tr><td>LOPHD, teacher memory</td><td>Student’s</td><td>Its own</td></tr><tr><td>LOPHD, student memory</td><td>Student’s</td><td>Student’s</td></tr></tbody></table>
 <details><summary>What is optimizer memory?</summary><p>AdamW keeps a running average of recent gradients and of their size, plus a step counter. The student-memory variant copies all three into the teacher. The student always keeps its own. Only rank-32 LoRA adapters on the last four layers train.</p></details>
 <details><summary>How were answers scored?</summary><p>Each model gives four sampled short answers to each of 300 held-out questions. An exact match scores one point. ARC answers are letters; GSM8K and SVAMP answers are numbers. Every method and seed saw the same questions, so each seed is a paired comparison.</p></details>
-<details><summary>How does this differ from the OPHD paper?</summary><p>The paper trains Qwen3-8B with long step-by-step reasoning, a learning rate of 1e-5 and 32 questions per update. We used Qwen3-0.6B-Base with short answers, a learning rate of 1e-4 and 8 questions per update, and sampled at temperature 1.0. We did not test long reasoning, where the paper reports its gains. Each model gets 80 updates, so windows 8, 16 and 40 give 10, 5 and 2 levels.</p></details>
+<details><summary>How does this differ from the OPHD paper?</summary><p>The paper trains Qwen3-8B in thinking mode on instruction following, search and tool calling, with a learning rate of 1e-5 and 32 questions per update. We used Qwen3-0.6B-Base with short answers, a learning rate of 1e-4 and 8 questions per update, and sampled at temperature 1.0. We tested only OPHD (D); the paper’s best results come from OPHD (V+D), which also uses GRPO’s reward. Answers a few tokens long leave little for token-by-token teaching or resets to change. “Lower on every seed” is not corrected for running many comparisons. Each model gets 80 updates, so windows 8, 16 and 40 give 10, 5 and 2 levels.</p></details>
 </div></div></section>
 
 <footer><span>Exploratory study, 180 training runs</span><div class="fl"><a href="https://github.com/WinterBlossom0/LOPHD">Code and logs</a><a href="https://arxiv.org/abs/2612.08251">OPHD paper</a><button id="download">Download all 180 scores (CSV)</button></div></footer>
@@ -369,7 +370,7 @@ function hover(e){
   g.setAttribute('visibility','visible');g.querySelector('path').setAttribute('transform','translate('+X+',0)');
   c1.setAttribute('cx',X);c1.setAttribute('cy',plot.y(plot.teacher[i]));c2.setAttribute('cx',X);c2.setAttribute('cy',plot.y(plot.student[i]));
   const tip=$('tip');tip.hidden=false;tip.style.left=(X/k)+'px';tip.style.top=(plot.y(Math.max(plot.teacher[i],plot.student[i]))/k-6)+'px';
-  tip.textContent='Level '+Math.min(Math.floor(i/plot.stride)+1,80/(+$('win').value))+': teacher '+plot.teacher[i].toFixed(3)+', student '+plot.student[i].toFixed(3)+' nats';
+  tip.textContent='Level '+Math.max(1,Math.min(Math.ceil(i/plot.stride),80/(+$('win').value)))+': teacher '+plot.teacher[i].toFixed(3)+', student '+plot.student[i].toFixed(3)+' nats';
 }
 function leave(){$('tip').hidden=true;const g=$('chart').querySelector('#cross');if(g)g.setAttribute('visibility','hidden')}
 $('chart').addEventListener('pointermove',hover);$('chart').addEventListener('pointerleave',leave);
@@ -442,7 +443,7 @@ function snapSVG(W,H,mode,time,fs=15,legend=true){
       } else if(pz>0&&pz<1) caption=k<L-1?'OPHD: the teacher keeps its lead':'Level 3 complete';
     }
     if(time>=3*per){
-      caption=mode==='lophd'?'LOPHD: the teacher restarts from the student every level':'OPHD: no reset, so the gap keeps growing';
+      caption=mode==='lophd'?'LOPHD: the teacher restarts from the student every level':'OPHD: no reset, so teacher and student can drift apart';
       if(mode==='ophd') marks+='<path d="M'+(X(1)+fs*.6)+' '+Y(vt(1))+'V'+Y(vs(1))+'" stroke="currentColor" stroke-opacity=".7" stroke-width="1.5"/><text x="'+(X(1)-fs*.6)+'" y="'+((Y(vt(1))+Y(vs(1)))/2+5)+'" text-anchor="end" fill="currentColor">Gap</text>';
     }
     if(sEnd>0) paths+='<path d="'+seg(vs,0,sEnd)+'" stroke="'+S+'"/>';
@@ -483,8 +484,8 @@ function poster(){
     '<div class="psheet"><h2>Student accuracy (%)</h2><div class="sub">Mean of five seeds on 300 test questions. Ring: OPHD, a GRPO teacher that never resets. Diamond: OPD.</div>'+
     '<div class="legend"><span><i class="mk base"></i>OPHD baseline</span><span><i class="mk keep"></i>LOPHD, teacher memory</span><span><i class="mk copy"></i>LOPHD, student memory</span><span><i class="mk opd"></i>OPD</span></div>'+
     dots(true)+
-    '<div class="pfind"><b>OPHD and OPD scored within 0.7 points of each other.</b> Student memory lowered accuracy on every seed for GSM8K (all windows) and SVAMP (windows 8, 16).</div>'+
-    '<div class="pfoot">180 runs on Qwen3-0.6B-Base with short answers. Bold: lower on all 5 seeds (95% interval excludes zero).</div></div>';
+    '<div class="pfind"><b>OPHD, OPD and plain GRPO all scored within one point of each other.</b> Student memory lowered accuracy on every seed for GSM8K (all windows) and SVAMP (windows 8, 16).</div>'+
+    '<div class="pfoot">180 runs on Qwen3-0.6B-Base with short answers. Bold: lower on all 5 seeds. SVAMP window 8 ran in a different setup.</div></div>';
 }
 seeds();poster();
 if(params.has('poster')){

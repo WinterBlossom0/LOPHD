@@ -157,6 +157,8 @@ def load_teacher(folder, seed, teacher, probe, config):
     """Load the finished standalone GRPO adapter for this seed and check it."""
     rows = [json.loads(line) for line in (folder / f"{seed}-grpo.jsonl").read_text().splitlines()]
     saved, final = rows[0]["config"], rows[-1]
+    if rows[0].get("condition") != "grpo" or saved.get("objective") != "GRPO":
+        raise ValueError("Teacher log is not a standalone GRPO run")
     for key in ("task", "lr", "layers", "rank", "steps", "train_ids"):
         if saved[key] != config[key]:
             raise ValueError(f"GRPO teacher differs in {key}")
@@ -255,7 +257,9 @@ def run(args, tok, base, train, probe, test, seed, condition):
     config = vars(args) | {
         "output": str(args.output),
         "model": str(args.model),
-        "opd": str(args.opd) if getattr(args, "opd", None) else None,
+        # Folder name only: a spot restart unpacks the teachers into a new temporary folder,
+        # and teacher_sha256 already pins the exact teacher.
+        "opd": Path(args.opd).name if getattr(args, "opd", None) else None,
         "microbatch_prompts": args.microbatch,
         "deterministic": torch.are_deterministic_algorithms_enabled(),
         "rank": RANK,

@@ -182,7 +182,7 @@ def compare_windows(root, windows):
                     )
                 )
     with (root / "window_comparison.csv").open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=records[0])
+        writer = csv.DictWriter(f, fieldnames=records[0], lineterminator="\n")
         writer.writeheader()
         for row in records:
             writer.writerow(
@@ -190,7 +190,7 @@ def compare_windows(root, windows):
             )
 
     with (root / "baseline_comparison.csv").open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=extra[0])
+        writer = csv.DictWriter(f, fieldnames=extra[0], lineterminator="\n")
         writer.writeheader()
         for row in extra:
             writer.writerow(
