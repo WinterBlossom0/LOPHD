@@ -1,7 +1,7 @@
 """Compare matched 80-update experiments, using each window's own OPHD baseline.
 
 Also reads the standalone GRPO run and, when present, the on-policy distillation (OPD)
-baselines that learn from the finished GRPO teacher.
+baselines that learn from the finished GRPO teacher and the OPHD (V+D) runs.
 """
 
 import argparse
@@ -17,6 +17,50 @@ TASKS = {"arc": "ARC-Challenge", "gsm8k": "GSM8K", "svamp": "SVAMP"}
 BASELINES = {"grpo": "GRPO only", "opd": "OPD", "opd-d": "OPD with OPHD score"}
 OBJECTIVES = {"grpo": "GRPO", "opd": "KL", "opd-d": "D"}
 VALID = (0, 0.25, 0.5, 0.75, 1)
+VD_WINDOWS = (8, 40)
+VD_LABELS = {"never": "OPHD (V+D)", "keep": "LOPHD teacher memory (V+D)"}
+T_975_DF4 = 2.776
+
+
+def read_vd(folder, task, window, ids, reference, hashes, grpo):
+    """Validate the OPHD (V+D) runs of one window; their teacher must equal the GRPO run."""
+    runs = read_runs(folder, task=task, all_arms=False)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    if (manifest["train_sha256"], manifest["test_sha256"], manifest["probe_ids"]) != hashes:
+        raise ValueError(f"Unmatched data or probes in {folder}")
+    if json.loads((folder / "base.json").read_text())["ids"] != ids or sorted(runs) != [
+        1,
+        2,
+        3,
+        4,
+        5,
+    ]:
+        raise ValueError(f"Unpaired V+D runs in {folder}")
+    for seed, arms in runs.items():
+        if set(arms) != set(VD_LABELS):
+            raise ValueError(f"Unexpected V+D arms in {folder}")
+        with (folder / f"{seed}-never.jsonl").open() as f:
+            cfg = json.loads(next(f))["config"]
+        if cfg["window"] != window or cfg["levels"] * window != 80:
+            raise ValueError(f"Incorrect window or training budget in {folder}")
+        match = (ids, cfg["train_ids"], cfg["lr"], cfg["layers"], cfg["rank"], cfg["alpha"])
+        if cfg["objective"] != "VD" or match != reference[seed][:5] + reference[seed][6:7]:
+            raise ValueError(f"V+D seed {seed} in {folder} is not paired with the window runs")
+        log = grpo / f"{seed}-grpo.jsonl"
+        if log.exists():
+            teacher = [
+                (r["reward"], r["norm"]) for r in arms["never"][0] if r["phase"] == "teacher"
+            ]
+            rows = [json.loads(line) for line in log.read_text().splitlines()]
+            if teacher != [(r["reward"], r["norm"]) for r in rows if r.get("phase") == "grpo"]:
+                raise ValueError(f"V+D teacher in {folder} differs from the GRPO run {seed}")
+    return runs
+
+
+def paired(a, b):
+    diff = (np.array(a) - np.array(b)) / 12
+    half = T_975_DF4 * diff.std(ddof=1) / np.sqrt(len(diff))
+    return diff.mean(), diff.mean() - half, diff.mean() + half, int((diff > 0).sum())
 
 
 def read_baseline(folder, condition, seed, ids, reference, hashes):
@@ -59,7 +103,7 @@ def read_baseline(folder, condition, seed, ids, reference, hashes):
 def compare_windows(root, windows):
     records = []
     series = {}
-    per_window, extra = {}, []
+    per_window, extra, vd_rows = {}, [], []
     for task, title in TASKS.items():
         reference = {}
         hashes = None
@@ -181,6 +225,53 @@ def compare_windows(root, windows):
                         method_wins=int((diff > 0).sum()),
                     )
                 )
+        for window in VD_WINDOWS:
+            folder = root / f"vd_window{window}_rank32" / task
+            if not folder.exists():
+                continue
+            runs = read_vd(
+                folder, task, window, ids, reference, hashes, root / "grpo_rank32" / task
+            )
+            others = {
+                "OPHD (D)": [per_window[task][window][s] for s in range(1, 6)],
+                "GRPO only": series[f"{task}-grpo"]["correct"],
+                "OPD": series[f"{task}-opd"]["correct"],
+            }
+            for key, label in VD_LABELS.items():
+                scores = [round(1200 * runs[s][key][1]) for s in range(1, 6)]
+                histories = [runs[s][key][0] for s in range(1, 6)]
+                series[f"{task}-vd{window}-{key}"] = {
+                    "correct": scores,
+                    "entropy": [
+                        [
+                            round(float(x), 5)
+                            for x in np.mean(
+                                [[r[role + "_entropy"] for r in h] for h in histories], 0
+                            )
+                        ]
+                        for role in ("teacher", "student")
+                    ],
+                }
+                if key == "keep":
+                    others = {"OPHD (V+D)": series[f"{task}-vd{window}-never"]["correct"]}
+                for other, base in others.items():
+                    mean, lo, hi, wins = paired(scores, base)
+                    vd_rows.append(
+                        dict(
+                            task=title,
+                            window=window,
+                            method=label,
+                            accuracy_pct=np.mean(scores) / 12,
+                            compared_with=other,
+                            difference_pp=mean,
+                            ci95_low=lo,
+                            ci95_high=hi,
+                            method_higher_seeds=wins,
+                            environment_differs=task == "svamp"
+                            and window == 8
+                            and other == "OPHD (D)",
+                        )
+                    )
     with (root / "window_comparison.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=records[0], lineterminator="\n")
         writer.writeheader()
@@ -196,6 +287,18 @@ def compare_windows(root, windows):
             writer.writerow(
                 {k: round(float(v), 5) if isinstance(v, np.floating) else v for k, v in row.items()}
             )
+
+    if vd_rows:
+        with (root / "vd_comparison.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=vd_rows[0], lineterminator="\n")
+            writer.writeheader()
+            for row in vd_rows:
+                writer.writerow(
+                    {
+                        k: round(float(v), 5) if isinstance(v, np.floating) else v
+                        for k, v in row.items()
+                    }
+                )
 
     page = root / "docs/index.html"
     html = page.read_text(encoding="utf-8")

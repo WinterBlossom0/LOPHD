@@ -1,0 +1,60 @@
+START 1797146832.4892695 arc 1 never
+FINISH 1797146930.015216 results/arc/1-never.jsonl {'peak_allocated': 6323777024, 'peak_reserved': 6574571520, 'allocated': 2511446528, 'reserved': 6574571520}
+START 1797146930.6546981 arc 1 keep
+FINISH 1797147027.9231129 results/arc/1-keep.jsonl {'peak_allocated': 6323777024, 'peak_reserved': 6574571520, 'allocated': 2511446528, 'reserved': 6574571520}
+START 1797147028.5663133 arc 2 never
+FINISH 1797147124.8521473 results/arc/2-never.jsonl {'peak_allocated': 6465379328, 'peak_reserved': 6786383872, 'allocated': 2511437824, 'reserved': 6786383872}
+START 1797147125.4959493 arc 2 keep
+FINISH 1797147221.9097772 results/arc/2-keep.jsonl {'peak_allocated': 6465383936, 'peak_reserved': 6786383872, 'allocated': 2511442432, 'reserved': 6786383872}
+START 1797147222.5582228 arc 3 never
+FINISH 1797147320.4201202 results/arc/3-never.jsonl {'peak_allocated': 6492012032, 'peak_reserved': 6786383872, 'allocated': 2511432192, 'reserved': 6786383872}
+START 1797147321.081263 arc 3 keep
+FINISH 1797147418.9280694 results/arc/3-keep.jsonl {'peak_allocated': 6465406464, 'peak_reserved': 6786383872, 'allocated': 2511432192, 'reserved': 6786383872}
+START 1797147419.5670075 arc 4 never
+FINISH 1797147517.4446068 results/arc/4-never.jsonl {'peak_allocated': 6554833920, 'peak_reserved': 6849298432, 'allocated': 2511446016, 'reserved': 6849298432}
+START 1797147518.0879352 arc 4 keep
+FINISH 1797147615.5167983 results/arc/4-keep.jsonl {'peak_allocated': 6554833920, 'peak_reserved': 6849298432, 'allocated': 2511433728, 'reserved': 6849298432}
+START 1797147616.1805093 arc 5 never
+FINISH 1797147713.4740617 results/arc/5-never.jsonl {'peak_allocated': 6465243648, 'peak_reserved': 6849298432, 'allocated': 2511425024, 'reserved': 6849298432}
+START 1797147714.116541 arc 5 keep
+FINISH 1797147812.2479792 results/arc/5-keep.jsonl {'peak_allocated': 6465242112, 'peak_reserved': 6849298432, 'allocated': 2511438848, 'reserved': 6849298432}
+START 1797147830.3660219 gsm8k 1 never
+FINISH 1797147946.4386463 results/gsm8k/1-never.jsonl {'peak_allocated': 6435261440, 'peak_reserved': 6805258240, 'allocated': 2549160448, 'reserved': 6805258240}
+START 1797147947.0664036 gsm8k 1 keep
+FINISH 1797148060.5668764 results/gsm8k/1-keep.jsonl {'peak_allocated': 6513899008, 'peak_reserved': 6994001920, 'allocated': 2549145088, 'reserved': 6994001920}
+START 1797148061.1922443 gsm8k 2 never
+FINISH 1797148175.036337 results/gsm8k/2-never.jsonl {'peak_allocated': 6679054848, 'peak_reserved': 7184842752, 'allocated': 2549153280, 'reserved': 7184842752}
+START 1797148175.6769688 gsm8k 2 keep
+FINISH 1797148288.37669 results/gsm8k/2-keep.jsonl {'peak_allocated': 6679054848, 'peak_reserved': 7184842752, 'allocated': 2549153792, 'reserved': 7184842752}
+START 1797148289.0629096 gsm8k 3 never
+FINISH 1797148402.6099644 results/gsm8k/3-never.jsonl {'peak_allocated': 6372244992, 'peak_reserved': 7184842752, 'allocated': 2549139456, 'reserved': 7184842752}
+START 1797148403.2871435 gsm8k 3 keep
+FINISH 1797148516.9483151 results/gsm8k/3-keep.jsonl {'peak_allocated': 6372244992, 'peak_reserved': 7184842752, 'allocated': 2549157376, 'reserved': 7184842752}
+START 1797148517.6015646 gsm8k 4 never
+FINISH 1797148634.7906153 results/gsm8k/4-never.jsonl {'peak_allocated': 5931945984, 'peak_reserved': 7184842752, 'allocated': 2549159424, 'reserved': 7184842752}
+START 1797148635.545327 gsm8k 4 keep
+FINISH 1797148749.3025107 results/gsm8k/4-keep.jsonl {'peak_allocated': 5931945984, 'peak_reserved': 7184842752, 'allocated': 2549138944, 'reserved': 7184842752}
+START 1797148750.0982902 gsm8k 5 never
+FINISH 1797148866.805023 results/gsm8k/5-never.jsonl {'peak_allocated': 6199285248, 'peak_reserved': 7184842752, 'allocated': 2549144576, 'reserved': 7184842752}
+START 1797148867.5820763 gsm8k 5 keep
+FINISH 1797148982.9140613 results/gsm8k/5-keep.jsonl {'peak_allocated': 6199285248, 'peak_reserved': 7184842752, 'allocated': 2549138432, 'reserved': 7184842752}
+START 1797148999.3054588 svamp 1 never
+FINISH 1797149083.2569544 results/svamp/1-never.jsonl {'peak_allocated': 4778769408, 'peak_reserved': 4961861632, 'allocated': 2544207872, 'reserved': 4961861632}
+START 1797149083.9803414 svamp 1 keep
+FINISH 1797149166.9804096 results/svamp/1-keep.jsonl {'peak_allocated': 4778768896, 'peak_reserved': 4982833152, 'allocated': 2544207872, 'reserved': 4982833152}
+START 1797149167.64548 svamp 2 never
+FINISH 1797149251.1590974 results/svamp/2-never.jsonl {'peak_allocated': 4747220992, 'peak_reserved': 4982833152, 'allocated': 2544210432, 'reserved': 4982833152}
+START 1797149251.8433897 svamp 2 keep
+FINISH 1797149334.9543574 results/svamp/2-keep.jsonl {'peak_allocated': 4747221504, 'peak_reserved': 4982833152, 'allocated': 2544207360, 'reserved': 4982833152}
+START 1797149335.6570609 svamp 3 never
+FINISH 1797149420.2783961 results/svamp/3-never.jsonl {'peak_allocated': 4747199488, 'peak_reserved': 4982833152, 'allocated': 2544210944, 'reserved': 4982833152}
+START 1797149420.9299505 svamp 3 keep
+FINISH 1797149504.8730865 results/svamp/3-keep.jsonl {'peak_allocated': 4747199488, 'peak_reserved': 4982833152, 'allocated': 2544208896, 'reserved': 4982833152}
+START 1797149505.5398958 svamp 4 never
+FINISH 1797149588.6740952 results/svamp/4-never.jsonl {'peak_allocated': 4778747904, 'peak_reserved': 5024776192, 'allocated': 2544202240, 'reserved': 5024776192}
+START 1797149589.3236377 svamp 4 keep
+FINISH 1797149672.4848695 results/svamp/4-keep.jsonl {'peak_allocated': 4747283968, 'peak_reserved': 5024776192, 'allocated': 2544204288, 'reserved': 5024776192}
+START 1797149673.112351 svamp 5 never
+FINISH 1797149756.33609 results/svamp/5-never.jsonl {'peak_allocated': 4747201536, 'peak_reserved': 5024776192, 'allocated': 2544211968, 'reserved': 5024776192}
+START 1797149756.996737 svamp 5 keep
+FINISH 1797149839.8516624 results/svamp/5-keep.jsonl {'peak_allocated': 4747201536, 'peak_reserved': 5024776192, 'allocated': 2544212480, 'reserved': 5024776192}

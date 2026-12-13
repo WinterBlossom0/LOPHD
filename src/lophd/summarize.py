@@ -14,7 +14,8 @@ import numpy as np
 LABELS = {"never": "OPHD", "keep": "LOPHD · teacher memory", "copy": "LOPHD · student memory"}
 
 
-def read_runs(folder, *, task=None):
+def read_runs(folder, *, task=None, all_arms=True):
+    """Validate a window folder. V+D folders hold only some arms: pass all_arms=False."""
     runs = {}
     configs = {}
     settings = None
@@ -80,14 +81,21 @@ def read_runs(folder, *, task=None):
     if any(set(runs) != set(c["seeds"]) for c in configs.values()):
         raise ValueError("Missing or unexpected seeds")
     for seed, arms in runs.items():
-        if set(arms) != set(LABELS):
+        # V+D runs record the arms they ran (OPHD and teacher memory only).
+        if set(arms) != set(configs[seed].get("arms", LABELS)) or "never" not in arms:
             raise ValueError(f"Missing condition for seed {seed}")
-        for key in LABELS:
+        if all_arms and set(arms) != set(LABELS):
+            raise ValueError(
+                f"{folder} has only {sorted(arms)}; summarize V+D runs with scripts/compare_windows.py"
+            )
+        for key in arms:
             for a, b in zip(arms["never"][0][:stride], arms[key][0][:stride], strict=True):
                 for field in ("teacher_entropy", "student_entropy", "reward", "norm"):
                     if not abs(a.get(field, 0) - b.get(field, 0)) < 1e-5:
                         raise ValueError(f"Unmatched first level for {seed} {key} {field}")
-        if arms["keep"][0][stride + 1]["reward"] != arms["copy"][0][stride + 1]["reward"]:
+        if {"keep", "copy"} <= set(arms) and (
+            arms["keep"][0][stride + 1]["reward"] != arms["copy"][0][stride + 1]["reward"]
+        ):
             raise ValueError(f"Unmatched first post-sync reward for {seed}")
     return runs
 

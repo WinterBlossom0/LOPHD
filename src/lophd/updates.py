@@ -21,10 +21,11 @@ def update(
 ):
     """Take one optimizer step. Each microbatch keeps all rollouts of its prompts.
 
-    With a teacher, objective "D" uses the clipped OPHD score and "KL" the unclipped
-    teacher minus student log-probability of classic on-policy distillation.
+    With a teacher, objective "D" uses the clipped OPHD score, "VD" adds the GRPO
+    outcome to it as in OPHD (V+D), and "KL" uses the unclipped teacher minus student
+    log-probability of classic on-policy distillation.
     """
-    if objective not in ("D", "KL"):
+    if objective not in ("D", "VD", "KL"):
         raise ValueError(objective)
     prompts = len(batch.input_ids)
     if microbatch_size < 1:
@@ -58,6 +59,8 @@ def update(
             advantage = outcome[rows]
         elif objective == "D":
             advantage = hindsight(current, frozen)
+        elif objective == "VD":
+            advantage = hindsight(current, frozen, outcome[rows])
         else:
             advantage = reverse_kl(current, frozen)
         loss = policy_loss(current, generated[rows], advantage, valid[rows])

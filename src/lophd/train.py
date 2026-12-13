@@ -265,7 +265,9 @@ def run(args, tok, base, train, probe, test, seed, condition):
         "rank": RANK,
         "alpha": 2 * RANK,
         "targets": ["q_proj", "v_proj"],
-        "objective": "GRPO" if standalone else OBJECTIVES.get(condition, "D"),
+        "objective": "GRPO"
+        if standalone
+        else OBJECTIVES.get(condition, getattr(args, "objective", "D")),
         "train_ids": [r["ID"] for r in order[: args.steps * 8]],
     }
     if distill:
@@ -366,7 +368,12 @@ def run(args, tok, base, train, probe, test, seed, condition):
                 for b, item in enumerate(buffer):
                     tic = time.monotonic()
                     norm = update(
-                        student, opt_s, *item, teacher=teacher, microbatch_size=args.microbatch
+                        student,
+                        opt_s,
+                        *item,
+                        teacher=teacher,
+                        microbatch_size=args.microbatch,
+                        objective=getattr(args, "objective", "D"),
                     )
                     updated = time.monotonic()
                     s_probe = probe_logits(student, probe)
@@ -440,10 +447,25 @@ def main(argv=None):
     parser.add_argument("--recover", action="store_true")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--microbatch", type=int, choices=(1, 2, 4, 8), default=1)
+    parser.add_argument(
+        "--vd", action="store_true", help="Student replay uses OPHD (V+D): outcome plus score"
+    )
+    parser.add_argument(
+        "--arms",
+        nargs="+",
+        choices=("never", "keep", "copy"),
+        default=["never", "keep", "copy"],
+        help="Window arms to run, in order",
+    )
     args = parser.parse_args(argv)
     require_worker()
     if args.grpo and args.opd:
         parser.error("Choose either --grpo or --opd")
+    if args.vd and (args.grpo or args.opd):
+        parser.error("--vd only applies to window runs")
+    if len(set(args.arms)) != len(args.arms) or args.arms[0] != "never":
+        parser.error("List each arm once, starting with never (the pairing reference)")
+    args.objective = "VD" if args.vd else "D"
     if args.grpo or args.opd:
         if args.window is not None or args.levels is not None:
             parser.error("Standalone GRPO and on-policy distillation have no replay schedule")
@@ -528,7 +550,7 @@ def main(argv=None):
         elif args.opd:
             conditions = tuple(OBJECTIVES)
         else:
-            conditions = ("never", "keep", "copy")
+            conditions = tuple(args.arms)
         for condition in conditions:
             run(args, tok, base, train, probe, test, seed, condition)
             gc.collect()
