@@ -1,0 +1,44 @@
+{
+  "dependencies": {
+    "accelerate": "1.14.0",
+    "huggingface-hub": "1.27.0",
+    "numpy": "2.4.6",
+    "peft": "0.20.0",
+    "pyarrow": "25.0.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.14.1"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "probe_ids": [
+    "chal-992",
+    "chal-805",
+    "chal-53",
+    "chal-505",
+    "chal-101",
+    "chal-404",
+    "chal-111",
+    "chal-38",
+    "chal-986",
+    "chal-854",
+    "chal-207",
+    "chal-881",
+    "chal-721",
+    "chal-103",
+    "chal-905",
+    "chal-403"
+  ],
+  "source_sha256": {
+    "__init__.py": "266cdd5067991f4a5267f42a86d25771e07797212366322a680daa5f33a86394",
+    "objectives.py": "23745986fdcf1176613bcf3eb0f9d8031b86a537b0d26bb891ca6679b0868502",
+    "paired.py": "36c239e32b9d63e407f9befaa107619120190d04b24dc1a57f90172346e2243b",
+    "recovery.py": "3b7b5c73e63c07b9d618fda75c90627f89ecd1f5400b923e3d8569ac5a9db6c5",
+    "rollouts.py": "7e0662b11d2f508041fe00afa2a255df52aaa8ec2f14d3a138c8bd35f02a2adc",
+    "runtime.py": "9d7250e9df8f8b1ba933ed433ea29a5b53af600b63a9880185e4fd595f2c7bc1",
+    "summarize.py": "2bd70ac137a74d73607c1fcb5305e6c2765b0a8738da489c94658ed8a989e5b5",
+    "tasks.py": "dcdb9fac6ecac896bdd332efd72bc3261be73b8d68f57bc24a31ca0e6b77c175",
+    "train.py": "2072d020c3c9d4f88ec26b451389a2dc2eba3879a4cbb7a312546f2fc5ccc6b3",
+    "updates.py": "e7c07ad914dbaf3de9239b4b370e3c8d2f04a0887616fde7bd67d1bbb63669bd"
+  },
+  "test_sha256": "650e0b44ea3a388668c4fe12ef531d2c6d3a09bff15a2c76c77c2002dfcce88d",
+  "train_sha256": "b107f6032426b64e4252ec4bb0436f8db45642bb2baece7a082fc1a8cd9f9c01"
+}

@@ -10,7 +10,7 @@ uv run --extra dev pytest -q -m "not integration"
 uv run --extra dev ruff check . && uv run --extra dev ruff format --check .
 ```
 
-Integration tests need the pinned datasets. See [Reproduce the analysis](README.md#reproduce-the-analysis).
+Integration tests need the pinned datasets. See [docs/reproduce.md](docs/reproduce.md).
 
 ## Rules for changes
 

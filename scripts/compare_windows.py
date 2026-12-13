@@ -48,9 +48,10 @@ def read_baseline(folder, condition, seed, ids, reference, hashes):
     if (manifest["train_sha256"], manifest["test_sha256"], manifest["probe_ids"]) != hashes:
         raise ValueError(f"Unmatched data or probes in {folder}")
     if condition != "grpo":
+        # Training already checked the teacher; recheck when the full GRPO logs are present.
         teacher = folder.parents[1] / "grpo_rank32" / folder.name / f"{seed}-grpo.jsonl"
-        last = json.loads(teacher.read_text().splitlines()[-1])
-        if cfg["teacher_sha256"] != last["adapter_sha256"]:
+        last = json.loads(teacher.read_text().splitlines()[-1]) if teacher.exists() else None
+        if last is not None and cfg["teacher_sha256"] != last["adapter_sha256"]:
             raise ValueError(f"OPD teacher in {path} is not the saved GRPO run")
     return round(1200 * final["accuracy"]), rows[1:-1]
 

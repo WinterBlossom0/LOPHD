@@ -1,0 +1,20 @@
+START 1797101626.827132 svamp 1 opd
+FINISH 1797101683.8916178 results/svamp/1-opd.jsonl {'peak_allocated': 4723577344, 'peak_reserved': 4911529984, 'allocated': 2536170496, 'reserved': 4911529984}
+START 1797101684.6114085 svamp 1 opd-d
+FINISH 1797101741.7089221 results/svamp/1-opd-d.jsonl {'peak_allocated': 4770768384, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797101742.3923533 svamp 2 opd
+FINISH 1797101798.975653 results/svamp/2-opd.jsonl {'peak_allocated': 4723577344, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797101799.6865954 svamp 2 opd-d
+FINISH 1797101856.0619464 results/svamp/2-opd-d.jsonl {'peak_allocated': 4739306496, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797101856.7655227 svamp 3 opd
+FINISH 1797101913.8416255 results/svamp/3-opd.jsonl {'peak_allocated': 4739306496, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797101914.5307395 svamp 3 opd-d
+FINISH 1797101972.7209976 results/svamp/3-opd-d.jsonl {'peak_allocated': 4739306496, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797101973.4670343 svamp 4 opd
+FINISH 1797102029.7946157 results/svamp/4-opd.jsonl {'peak_allocated': 4739306496, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797102030.4949846 svamp 4 opd-d
+FINISH 1797102087.0147624 results/svamp/4-opd-d.jsonl {'peak_allocated': 4755035136, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797102087.713414 svamp 5 opd
+FINISH 1797102144.2980413 results/svamp/5-opd.jsonl {'peak_allocated': 4739306496, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
+START 1797102144.988452 svamp 5 opd-d
+FINISH 1797102201.7642531 results/svamp/5-opd-d.jsonl {'peak_allocated': 4739306496, 'peak_reserved': 4995416064, 'allocated': 2536170496, 'reserved': 4995416064}
